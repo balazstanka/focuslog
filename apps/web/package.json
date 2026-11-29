@@ -9,6 +9,8 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@focuslog/shared": "workspace:*",
+    "@tanstack/react-query": "^5.108.4",
     "better-auth": "1.7.15",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

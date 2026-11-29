@@ -16,7 +16,9 @@ Node 26 is required (`.nvmrc`).
 - `pnpm dev`: run every package in watch mode
 - `pnpm dev:web`, `pnpm dev:api`: run one app
 - `pnpm typecheck`: typecheck the packages that have a `typecheck` script (`apps/web` has none)
+- `pnpm -F @focuslog/web exec tsc --noEmit`: typecheck the web app
 - `pnpm -F @focuslog/web lint`: lint the web app
+- `pnpm -F @focuslog/web build`: production build; it also catches Cache Components prerender errors
 - `pnpm format`, `pnpm format:check`: Prettier
 - `pnpm -F @focuslog/api db:migrate`: create and apply a migration, then regenerate the client
 - `pnpm -F @focuslog/api db:generate`: regenerate the Prisma client, for example after changing `DATABASE_PROVIDER`
@@ -31,7 +33,8 @@ There is no test runner yet.
 - When starting a timer, the user can pick which devices record. If they pick none, all their devices record.
 - Window titles are not filtered or excluded yet.
 - The pause button keeps the same session. No activity from a paused period may be stored; the server enforces this on upload.
-- Work blocks and breaks are both sessions, told apart by `kind` (`work | break`), so the day's timeline can be shown later. Every block is its own session; grouping blocks comes later.
+- Work blocks and breaks are both sessions, told apart by `kind` (`work | break`), so the dashboard can show how each day went. Every block is its own session; grouping blocks comes later.
+- Timer durations are a per-browser preference in `localStorage` for now; server-side user settings come later.
 - The web app starts the break when a work block finishes; the server never starts one on its own. Short and long breaks differ only in duration.
 - Trackers record only during a `work` session. During a break the server tells them there is no session, and it rejects activity uploaded for a break.
 - A "day" depends on the user's time zone, so clients send day boundaries as epoch milliseconds. The server knows no time zones.
@@ -42,27 +45,12 @@ There is no test runner yet.
 - The API documents itself with OpenAPI, generated from the shared Zod schemas. Use the Swagger UI instead of Postman or Bruno.
 - Timestamps are UTC epoch milliseconds.
 
-## Implementation order
+## Documentation
 
-1. Shared Zod schemas: activity, batch, handshake, heartbeat, session. _Partly done: the session schemas exist; activity, batch, handshake and heartbeat are missing, and the old `WindowSample` schemas are still there._
-2. Prisma + SQLite, schema, first migration. _Partly done: better-auth tables, `FocusSession` and `SessionPause` exist; `Device`, `FocusSessionDevice` and `Activity` are missing._
-3. better-auth in the API, Next.js proxy, login page, Swagger. _Done._
-4. FocusSession and SessionPause API with work and break sessions, a date-range query for the day timeline, timer UI. _Partly done: the API is done; the timer UI and the day timeline UI are missing._
-5. Per-device API keys and device management on the web, tracker handshake.
-6. Heartbeat polling; the tracker starts and stops from session state.
-7. Segment merging, idempotent upload, offline buffer, clock skew correction.
-
-Later: device flow, WebSocket push, MySQL, roles and permissions, statistics page (it builds on the date-range query from step 4).
-
-## Skills
-
-Load the matching skill before working in its area:
-
-- `shared-protocol`: Zod schemas and protocol changes
-- `prisma-database`: Prisma models, migrations, queries
-- `api-endpoint`: Express routes and timer logic
-- `tracker-client`: the desktop tracker
-- `web-frontend`: the Next.js app
+- Each package has its own `CLAUDE.md` with the rules the code doesn't show.
+- `docs/roadmap.md` holds the implementation order and the spec of everything not built yet. When a step is done, delete its spec there; from then on the code is the source of truth.
+- Skills in `.claude/skills` are only for recurring workflows: `db-migration` and `update-theme`.
+- If your change makes a statement in a CLAUDE.md or docs file wrong, update it in the same change.
 
 ## Code style
 

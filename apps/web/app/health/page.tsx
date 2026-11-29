@@ -1,7 +1,7 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
+import { HealthResponseSchema } from "@focuslog/shared";
 import { env } from "@/lib/env";
-
-type HealthStatus = { ok: boolean; protocol: number };
 
 export default function HealthPage() {
   return (
@@ -15,28 +15,22 @@ export default function HealthPage() {
 }
 
 async function BackendHealth() {
-  const response = await fetchBackendHealth();
+  await connection();
+  const health = await fetchBackendHealth();
 
-  if (!response) {
-    return <p className="text-2xl text-amber-700">Something went wrong...</p>;
+  if (!health?.ok) {
+    return <p className="text-2xl text-destructive">Something went wrong...</p>;
   }
 
-  return <p>Protocol version: {response.protocol}</p>;
+  return <p>Protocol version: {health.protocol}</p>;
 }
 
-async function fetchBackendHealth(): Promise<HealthStatus | null> {
+async function fetchBackendHealth() {
   try {
-    const response = await fetch(`${env.API_URL}/health`);
-    const res = await response.json();
-
-    if (res.ok) {
-      return res;
-    }
-
+    const response = await fetch(`${env.API_URL}/api/health`, { cache: "no-store" });
+    return HealthResponseSchema.parse(await response.json());
+  } catch (error) {
+    console.error(error);
     return null;
-  } catch (err) {
-    console.log(err);
   }
-
-  return null;
 }
