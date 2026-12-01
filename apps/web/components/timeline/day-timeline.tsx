@@ -15,10 +15,11 @@ import {
   localDayRange,
   startOfLocalDay,
   STATUS_LABELS,
-  summarizeDay,
+  summarizeRange,
   totalPauseMs,
   type TimeRange,
 } from "@/lib/session-time";
+import { SummaryGrid } from "./summary-grid";
 import { useSessionsInRange } from "@/lib/sessions-api";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
@@ -73,7 +74,7 @@ export function DayTimeline() {
   );
 }
 
-function DayDetails({
+export function DayDetails({
   sessions,
   day,
   now,
@@ -86,31 +87,15 @@ function DayDetails({
     return <p className="text-muted-foreground">No sessions on this day.</p>;
   }
 
-  const summary = summarizeDay(sessions, day, now);
-
   return (
     <>
-      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <SummaryItem label="Focused work" value={formatDuration(summary.workMs)} />
-        <SummaryItem label="Breaks" value={formatDuration(summary.breakMs)} />
-        <SummaryItem label="Pomodoros" value={String(summary.completedPomodoros)} />
-        <SummaryItem label="Stopped early" value={String(summary.cancelledBlocks)} />
-      </dl>
+      <SummaryGrid summary={summarizeRange(sessions, day, now)} />
       <ul className="flex flex-col divide-y divide-border">
         {sessions.map((session) => (
           <SessionRow key={session.id} session={session} day={day} now={now} />
         ))}
       </ul>
     </>
-  );
-}
-
-function SummaryItem({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col gap-1 rounded-lg border border-border p-3">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
-    </div>
   );
 }
 
