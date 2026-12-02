@@ -6,6 +6,14 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import { MenuIcon } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard" },
@@ -27,7 +35,7 @@ export function Navbar() {
       <nav className="flex w-full max-w-5xl items-center justify-between border-b rounded-lg border-border bg-background/80 p-4 backdrop-blur-sm">
         <div className="flex items-center gap-8">
           <span className="font-semibold text-xl">Focuslog</span>
-          <ul className="flex items-center gap-6">
+          <ul className="items-center gap-6 hidden md:flex">
             {NAV_ITEMS.map((item) => (
               <li key={item.href}>
                 <Link
@@ -48,7 +56,37 @@ export function Navbar() {
         </div>
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Button type="button" variant="ghost" size="sm" onClick={logOut}>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" variant="ghost" size="sm" className="md:hidden">
+                <MenuIcon />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              {NAV_ITEMS.map((item) => (
+                <DropdownMenuItem key={item.href} asChild>
+                  <Link
+                    href={item.href}
+                    aria-current={pathname === item.href ? "page" : undefined}
+                    className={cn(
+                      pathname === item.href ? "font-medium text-primary" : "text-muted-foreground",
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                </DropdownMenuItem>
+              ))}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={logOut}>Logout</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="hidden md:flex"
+            onClick={logOut}
+          >
             Logout
           </Button>
         </div>
