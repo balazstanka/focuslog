@@ -2,7 +2,11 @@ import path from "node:path";
 import type { NextConfig } from "next";
 import { env } from "./lib/env";
 
+const workspaceRoot = path.join(__dirname, "../..");
+
 const nextConfig: NextConfig = {
+  output: env.NEXT_OUTPUT,
+  outputFileTracingRoot: workspaceRoot,
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${env.API_URL}/api/:path*` }];
   },
@@ -14,7 +18,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
-    root: path.join(__dirname, "../.."),
+    root: workspaceRoot,
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
