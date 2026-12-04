@@ -34,7 +34,9 @@ export function Navbar() {
     <header className="sticky top-2 z-50 flex justify-center px-4">
       <nav className="flex w-full max-w-5xl items-center justify-between border-b rounded-lg border-border bg-background/80 p-4 backdrop-blur-sm">
         <div className="flex items-center gap-8">
-          <span className="font-semibold text-xl">Focuslog</span>
+          <span className="font-semibold text-xl">
+            <Link href="/dashboard">FocusLog</Link>
+          </span>
           <ul className="items-center gap-6 hidden md:flex">
             {NAV_ITEMS.map((item) => (
               <li key={item.href}>
