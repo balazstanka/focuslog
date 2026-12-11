@@ -7,6 +7,7 @@
 - Get all data from the API through the `/api/*` rewrite with same-origin paths, so the session cookie works without CORS. The web app never touches the database.
 - Validate every API response with its shared schema. Browser code uses `fetchFromApi` from `lib/api.ts`.
 - Client components use TanStack Query. Keep a feature's queries, mutations and query keys in one `lib/<feature>-api.ts`; components never call `useQuery` with an inline key.
+- Account changes (name, password, deleting the account) call better-auth through `authClient`; the API has no routes of its own for them.
 - A server fetch at request time awaits `connection()` outside any `try`, so a `catch` can't swallow the Cache Components prerender abort.
 
 ## Time and browser state

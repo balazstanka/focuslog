@@ -18,6 +18,8 @@ import {
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/timeline", label: "Timeline" },
+  { href: "/devices", label: "Devices" },
+  { href: "/settings", label: "Settings" },
 ];
 
 export function Navbar() {

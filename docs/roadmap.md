@@ -8,7 +8,7 @@ When a step is done, mark it done and delete its spec below. From then on the co
 2. Prisma + SQLite, schema, first migration. _Partly done: better-auth tables, `FocusSession` and `SessionPause` exist; `Device`, `FocusSessionDevice` and `Activity` are missing._
 3. better-auth in the API, Next.js proxy, login page, Swagger. _Done._
 4. FocusSession and SessionPause API with work and break sessions, a date-range query for the day timeline, timer UI. _Done. The device picker comes with step 5._
-5. Per-device API keys and device management on the web, tracker handshake.
+5. Per-device API keys and device management on the web, tracker handshake. _Partly done: the `/devices` page exists as a skeleton with an empty state and a disabled "Add device" button; no API yet._
 6. Heartbeat polling; the tracker starts and stops from session state.
 7. Segment merging, idempotent upload, offline buffer, clock skew correction.
 
@@ -16,7 +16,7 @@ Later: device flow, WebSocket push, MySQL, roles and permissions, statistics pag
 
 ## Models (step 5)
 
-- **Device**: one of the user's trackers. `id`, `userId` (indexed, not unique), `name`, `platform`, `lastSeenAt`, API key reference (unique). A new pairing adds a device.
+- **Device**: one of the user's trackers. `id`, `userId` (indexed, not unique), `name`, `platform`, `lastSeenAt`, API key reference (unique). A new pairing adds a device. Deleting the user cascades to its devices, because users can delete their account.
 - **FocusSessionDevice**: `sessionId`, `deviceId`, with a composite primary key. It lists the devices chosen for a session. A session with no rows here records on all of the user's devices.
 - **Activity**: `id` (client-generated UUID, primary key), `sessionId`, `deviceId`, `startedAt`, `endedAt`, `appName`, `title`, `receivedAt`.
 

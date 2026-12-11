@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { env } from "./env";
 
 type Session = {
-  user: { name: string };
+  user: { name: string; email: string };
 };
 
 export async function getSession(): Promise<Session | null> {

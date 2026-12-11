@@ -10,4 +10,5 @@ export const auth = betterAuth({
   emailAndPassword: { enabled: true },
   plugins: [openAPI()],
   trustedOrigins: [env.WEB_ORIGIN],
+  user: { deleteUser: { enabled: true } },
 });
