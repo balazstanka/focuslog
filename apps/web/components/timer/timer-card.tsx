@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import type { FocusSession, SessionKind } from "@focuslog/shared";
+import { useEffect, useRef, useState } from "react";
+import type { Device, FocusSession, SessionKind } from "@focuslog/shared";
+import { DevicePicker } from "@/components/timer/device-picker";
 import { TimerControls } from "@/components/timer/timer-controls";
 import { TimerSettingsForm } from "@/components/timer/timer-settings-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useDevices } from "@/lib/devices-api";
 import { notifyBlockEnded, requestNotificationPermission } from "@/lib/notify";
 import {
   formatCountdown,
@@ -29,6 +31,8 @@ export function TimerCard() {
   const settings = useTimerSettings();
   const currentSession = useCurrentSession();
   const sessionAction = useSessionAction();
+  const devices = useDevices().data?.devices ?? [];
+  const [deselectedDeviceIds, setDeselectedDeviceIds] = useState<string[]>([]);
   const today = now === null ? null : localDayRange(new Date(now));
   const todaySessions = useSessionsInRange(today, true);
 
@@ -43,7 +47,11 @@ export function TimerCard() {
   function startBlock(kind: SessionKind) {
     void requestNotificationPermission();
     const minutes = kind === "work" ? settings.workMinutes : settings.breakMinutes;
-    sessionAction.mutate({ type: "start", request: { kind, durationMs: minutes * 60_000 } });
+    const deviceIds = kind === "work" ? narrowedDeviceIds(devices, deselectedDeviceIds) : undefined;
+    sessionAction.mutate({
+      type: "start",
+      request: { kind, durationMs: minutes * 60_000, deviceIds },
+    });
   }
 
   function changeSession(type: "pause" | "resume" | "stop") {
@@ -79,6 +87,13 @@ export function TimerCard() {
               onStart={startBlock}
               onChange={changeSession}
             />
+            {!session && devices.length > 1 && (
+              <DevicePicker
+                devices={devices}
+                deselectedIds={deselectedDeviceIds}
+                onChange={setDeselectedDeviceIds}
+              />
+            )}
             {sessionAction.isError && (
               <p className="text-sm text-destructive">{sessionAction.error.message}</p>
             )}
@@ -135,6 +150,14 @@ function useCountdownTitle(session: FocusSession | null, remaining: number | nul
       document.title = previousTitle;
     };
   }, [session, remaining]);
+}
+
+function narrowedDeviceIds(devices: Device[], deselectedIds: string[]) {
+  const selectedIds = devices
+    .map((device) => device.id)
+    .filter((deviceId) => !deselectedIds.includes(deviceId));
+  const isNarrowed = selectedIds.length > 0 && selectedIds.length < devices.length;
+  return isNarrowed ? selectedIds : undefined;
 }
 
 function describeTitle(session: FocusSession | null, breakIsNext: boolean) {

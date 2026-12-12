@@ -1,4 +1,5 @@
-import { Button } from "@/components/ui/button";
+import { AddDeviceDialog } from "@/components/devices/add-device-dialog";
+import { DeviceList } from "@/components/devices/device-list";
 import {
   Card,
   CardAction,
@@ -16,19 +17,15 @@ export default function DevicesPage() {
         <CardHeader>
           <CardTitle className="text-xl">Trackers</CardTitle>
           <CardDescription>
-            Each computer runs its own tracker with its own API key. Trackers record only during a work block.
+            Each computer runs its own tracker with its own API key. Trackers record only during a
+            work block.
           </CardDescription>
-          <CardAction className="flex flex-col items-end gap-1">
-            <Button type="button" disabled>
-              Add device
-            </Button>
-            <span className="text-xs text-muted-foreground">To Do</span>
+          <CardAction>
+            <AddDeviceDialog />
           </CardAction>
         </CardHeader>
         <CardContent>
-          <p className="text-muted-foreground">
-            No devices yet. Add a device to start tracking your activity.
-          </p>
+          <DeviceList />
         </CardContent>
       </Card>
     </div>
