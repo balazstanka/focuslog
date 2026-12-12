@@ -11,6 +11,7 @@
     "dev:web": "pnpm -F @focuslog/web dev",
     "dev:api": "pnpm -F @focuslog/api dev",
     "dev:tracker": "pnpm -F @focuslog/tracker dev",
+    "tracker": "pnpm -F @focuslog/tracker start",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
