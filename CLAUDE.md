@@ -15,6 +15,7 @@ Node 26 is required (`.nvmrc`).
 
 - `pnpm dev`: run every package in watch mode
 - `pnpm dev:web`, `pnpm dev:api`: run one app
+- `pnpm tracker -s <server> -k <key>`: run the tracker; see `docs/tracker.md`
 - `pnpm typecheck`: typecheck the packages that have a `typecheck` script (`apps/web` has none)
 - `pnpm -F @focuslog/web exec tsc --noEmit`: typecheck the web app
 - `pnpm -F @focuslog/web lint`: lint the web app
@@ -32,6 +33,8 @@ There is no test runner yet.
 
 - A user can have several devices, each with its own tracker and API key. Pairing adds a device.
 - When starting a timer, the user can pick which devices record. If they pick none, all their devices record.
+- Device API keys are our own, not from a better-auth plugin: random, shown once, stored as a SHA-256 hash.
+- The tracker polls the server; the server never connects to it.
 - Window titles are not filtered or excluded yet.
 - The pause button keeps the same session. No activity from a paused period may be stored; the server enforces this on upload.
 - Work blocks and breaks are both sessions, told apart by `kind` (`work | break`), so the dashboard can show how each day went. Every block is its own session; grouping blocks comes later.
@@ -49,6 +52,7 @@ There is no test runner yet.
 ## Documentation
 
 - Each package has its own `CLAUDE.md` with the rules the code doesn't show.
+- `docs/tracker.md` describes the device key, the tracker's options and how it talks to the server.
 - `docs/roadmap.md` holds the implementation order and the spec of everything not built yet. When a step is done, delete its spec there; from then on the code is the source of truth.
 - Skills in `.claude/skills` are only for recurring workflows: `db-migration` and `update-theme`.
 - If your change makes a statement in a CLAUDE.md or docs file wrong, update it in the same change.
