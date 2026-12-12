@@ -45,6 +45,7 @@ export const FocusSessionSchema = z.object({
 export const StartSessionRequestSchema = z.object({
   kind: SessionKindSchema,
   durationMs: z.number().int().min(MIN_SESSION_DURATION_MS).max(MAX_SESSION_DURATION_MS),
+  deviceIds: z.array(z.string().min(1)).min(1).max(100).optional(),
 });
 
 export const SessionRangeQuerySchema = z
@@ -88,13 +89,104 @@ export type CurrentSessionResponse = z.infer<typeof CurrentSessionResponseSchema
 
 export type SessionListResponse = z.infer<typeof SessionListResponseSchema>;
 
-export const WindowSampleSchema = z.object({
-  title: z.string().min(1).max(1024),
-  name: z.string().min(1).max(256),
+const DeviceNameSchema = z.string().trim().min(1).max(64);
+
+export const DeviceSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  platform: z.string().nullable(),
+  lastSeenAt: EpochMsSchema.nullable(),
+  isOnline: z.boolean(),
 });
 
-export const SampleBatchSchema = z.array(WindowSampleSchema).max(50);
+export const DeviceListResponseSchema = z.object({
+  devices: z.array(DeviceSchema),
+});
 
-export type WindowSample = z.infer<typeof WindowSampleSchema>;
+export const DeviceIdParamsSchema = z.object({
+  id: z.string().min(1),
+});
 
-export type SampleBatch = z.infer<typeof SampleBatchSchema>;
+export const CreateDeviceRequestSchema = z.object({
+  name: DeviceNameSchema,
+});
+
+export const RenameDeviceRequestSchema = z.object({
+  name: DeviceNameSchema,
+});
+
+export const CreateDeviceResponseSchema = z.object({
+  device: DeviceSchema,
+  apiKey: z.string(),
+});
+
+export type Device = z.infer<typeof DeviceSchema>;
+
+export type DeviceListResponse = z.infer<typeof DeviceListResponseSchema>;
+
+export type CreateDeviceRequest = z.infer<typeof CreateDeviceRequestSchema>;
+
+export type RenameDeviceRequest = z.infer<typeof RenameDeviceRequestSchema>;
+
+export type CreateDeviceResponse = z.infer<typeof CreateDeviceResponseSchema>;
+
+export const TrackerSessionSchema = z.object({
+  id: z.string(),
+  status: SessionStatusSchema,
+  startedAt: EpochMsSchema,
+  plannedEndAt: EpochMsSchema,
+});
+
+export const HandshakeRequestSchema = z.object({
+  protocolVersion: z.number().int().positive(),
+  platform: z.string().min(1).max(64),
+});
+
+export const HeartbeatResponseSchema = z.object({
+  serverTime: EpochMsSchema,
+  session: TrackerSessionSchema.nullable(),
+});
+
+export const HandshakeResponseSchema = HeartbeatResponseSchema.extend({
+  deviceId: z.string(),
+});
+
+export const MAX_APP_NAME_LENGTH = 256;
+export const MAX_TITLE_LENGTH = 1024;
+const MAX_ACTIVITY_BATCH_SIZE = 1000;
+
+export const ActivitySchema = z
+  .object({
+    id: z.uuid(),
+    startedAt: EpochMsSchema,
+    endedAt: EpochMsSchema,
+    appName: z.string().min(1).max(MAX_APP_NAME_LENGTH),
+    title: z.string().max(MAX_TITLE_LENGTH),
+  })
+  .refine((activity) => activity.endedAt >= activity.startedAt, {
+    message: "endedAt must not be before startedAt",
+    path: ["endedAt"],
+  });
+
+export const ActivityBatchSchema = z.object({
+  sessionId: z.string().min(1),
+  activities: z.array(ActivitySchema).min(1).max(MAX_ACTIVITY_BATCH_SIZE),
+});
+
+export const ActivityBatchResponseSchema = z.object({
+  stored: z.number().int().nonnegative(),
+});
+
+export type TrackerSession = z.infer<typeof TrackerSessionSchema>;
+
+export type HandshakeRequest = z.infer<typeof HandshakeRequestSchema>;
+
+export type HandshakeResponse = z.infer<typeof HandshakeResponseSchema>;
+
+export type HeartbeatResponse = z.infer<typeof HeartbeatResponseSchema>;
+
+export type Activity = z.infer<typeof ActivitySchema>;
+
+export type ActivityBatch = z.infer<typeof ActivityBatchSchema>;
+
+export type ActivityBatchResponse = z.infer<typeof ActivityBatchResponseSchema>;

@@ -40,7 +40,7 @@ export class SessionsController {
   @Post()
   @ZodResponse({ status: 201, type: FocusSessionDto })
   startSession(@Session() userSession: UserSession, @Body() body: StartSessionRequestDto) {
-    return this.sessionsService.start(userSession.user.id, body.kind, body.durationMs);
+    return this.sessionsService.start(userSession.user.id, body);
   }
 
   @Post(":id/pause")

@@ -3,13 +3,26 @@ import { APP_INTERCEPTOR, APP_PIPE } from "@nestjs/core";
 import { AuthModule } from "@thallesp/nestjs-better-auth";
 import { ZodSerializerInterceptor, ZodValidationPipe } from "nestjs-zod";
 import { auth } from "./auth/auth";
+import { DevicesModule } from "./devices/devices.module";
 import { HealthModule } from "./health/health.module";
 import { PrismaModule } from "./prisma/prisma.module";
 import { UsersModule } from "./users/users.module";
 import { SessionsModule } from "./sessions/sessions.module";
+import { TrackerModule } from "./tracker/tracker.module";
+
+// A full activity batch is larger than the parser's 100 kB default.
+const JSON_BODY_LIMIT = "4mb";
 
 @Module({
-  imports: [PrismaModule, AuthModule.forRoot({ auth }), HealthModule, UsersModule, SessionsModule],
+  imports: [
+    PrismaModule,
+    AuthModule.forRoot({ auth, bodyParser: { json: { limit: JSON_BODY_LIMIT } } }),
+    HealthModule,
+    UsersModule,
+    SessionsModule,
+    DevicesModule,
+    TrackerModule,
+  ],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },
     { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },

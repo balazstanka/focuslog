@@ -1,23 +1,24 @@
-import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import {
   SessionKindSchema,
   SessionStatusSchema,
   type CurrentSessionResponse,
   type FocusSession,
-  type SessionKind,
   type SessionListResponse,
   type SessionRangeQuery,
   type SessionStatus,
+  type StartSessionRequest,
 } from "@focuslog/shared";
 import { Prisma, PrismaClient } from "../generated/prisma/client";
+import { isUniqueViolation } from "../prisma/prisma-errors";
+import { findActiveSession, finishIfExpired, withPauses, type SessionRow } from "./session-store";
 
 const ACTIVE_STATUSES: SessionStatus[] = ["running", "paused"];
-
-const withPauses = {
-  pauses: { orderBy: { startedAt: "asc" } },
-} satisfies Prisma.FocusSessionInclude;
-
-type SessionRow = Prisma.FocusSessionGetPayload<{ include: typeof withPauses }>;
 
 @Injectable()
 export class SessionsService {
@@ -46,13 +47,18 @@ export class SessionsService {
     });
   }
 
-  async start(userId: string, kind: SessionKind, durationMs: number): Promise<FocusSession> {
+  async start(
+    userId: string,
+    { kind, durationMs, deviceIds }: StartSessionRequest,
+  ): Promise<FocusSession> {
+    const selectedDeviceIds = [...new Set(deviceIds)];
     try {
       return await this.prisma.$transaction(async (tx) => {
         const now = Date.now();
         if (await findActiveSession(tx, userId, now)) {
           throw activeSessionConflict();
         }
+        await assertOwnedDevices(tx, userId, selectedDeviceIds);
         const session = await tx.focusSession.create({
           data: {
             userId,
@@ -61,6 +67,8 @@ export class SessionsService {
             status: "running" satisfies SessionStatus,
             startedAt: BigInt(now),
             plannedEndAt: BigInt(now + durationMs),
+            recordsOnAllDevices: selectedDeviceIds.length === 0,
+            devices: { create: selectedDeviceIds.map((deviceId) => ({ deviceId })) },
           },
           include: withPauses,
         });
@@ -119,16 +127,18 @@ export class SessionsService {
   }
 }
 
-async function findActiveSession(tx: Prisma.TransactionClient, userId: string, now: number) {
-  const session = await tx.focusSession.findUnique({
-    where: { activeUserId: userId },
-    include: withPauses,
-  });
-  if (!session) {
-    return null;
+async function assertOwnedDevices(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  deviceIds: string[],
+) {
+  if (deviceIds.length === 0) {
+    return;
   }
-  const current = await finishIfExpired(tx, session, BigInt(now));
-  return current.activeUserId ? current : null;
+  const ownedCount = await tx.device.count({ where: { userId, id: { in: deviceIds } } });
+  if (ownedCount !== deviceIds.length) {
+    throw new BadRequestException("Unknown device");
+  }
 }
 
 async function findOwnedSession(
@@ -145,25 +155,6 @@ async function findOwnedSession(
     throw new NotFoundException("Session not found");
   }
   return finishIfExpired(tx, session, now);
-}
-
-async function finishIfExpired(
-  tx: Prisma.TransactionClient,
-  session: SessionRow,
-  now: bigint,
-): Promise<SessionRow> {
-  if (session.status !== "running" || now < session.plannedEndAt) {
-    return session;
-  }
-  return tx.focusSession.update({
-    where: { id: session.id },
-    data: {
-      status: "finished" satisfies SessionStatus,
-      endedAt: session.plannedEndAt,
-      activeUserId: null,
-    },
-    include: withPauses,
-  });
 }
 
 async function transitionStatus(
@@ -210,8 +201,4 @@ function toNullableNumber(value: bigint | null) {
 
 function activeSessionConflict() {
   return new ConflictException("Another session is already running or paused");
-}
-
-function isUniqueViolation(error: unknown) {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 }

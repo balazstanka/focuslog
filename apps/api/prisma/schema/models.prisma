@@ -16,6 +16,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
   focusSessions FocusSession[]
+  devices       Device[]
 
   @@unique([email])
   @@map("user")
@@ -70,17 +71,20 @@ model Verification {
 }
 
 model FocusSession {
-  id           String         @id @default(uuid())
-  userId       String
-  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  activeUserId String?        @unique
-  kind         String         @default("work")
-  startedAt    BigInt
-  plannedEndAt BigInt
-  endedAt      BigInt?
-  status       String
-  createdAt    DateTime       @default(now())
-  pauses       SessionPause[]
+  id                  String               @id @default(uuid())
+  userId              String
+  user                User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeUserId        String?              @unique
+  kind                String               @default("work")
+  startedAt           BigInt
+  plannedEndAt        BigInt
+  endedAt             BigInt?
+  status              String
+  createdAt           DateTime             @default(now())
+  recordsOnAllDevices Boolean              @default(true)
+  pauses              SessionPause[]
+  devices             FocusSessionDevice[]
+  activities          Activity[]
 
   @@index([userId, startedAt])
   @@map("focus_session")
@@ -95,4 +99,48 @@ model SessionPause {
 
   @@index([sessionId])
   @@map("session_pause")
+}
+
+model Device {
+  id            String               @id @default(uuid())
+  userId        String
+  user          User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  platform      String?
+  keyHash       String               @unique
+  lastSeenAt    BigInt?
+  createdAt     DateTime             @default(now())
+  focusSessions FocusSessionDevice[]
+  activities    Activity[]
+
+  @@index([userId])
+  @@map("device")
+}
+
+model FocusSessionDevice {
+  sessionId String
+  session   FocusSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  deviceId  String
+  device    Device       @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, deviceId])
+  @@index([deviceId])
+  @@map("focus_session_device")
+}
+
+model Activity {
+  id         String       @id
+  sessionId  String
+  session    FocusSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  deviceId   String?
+  device     Device?      @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+  startedAt  BigInt
+  endedAt    BigInt
+  appName    String
+  title      String
+  receivedAt BigInt
+
+  @@index([sessionId, startedAt])
+  @@index([deviceId])
+  @@map("activity")
 }

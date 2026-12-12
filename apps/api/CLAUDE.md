@@ -25,13 +25,22 @@
 - A session that doesn't exist or belongs to another user is 404. A transition from the wrong status is 409.
 - Run each operation in one `$transaction`.
 
+## Tracker
+
+- Tracker routes are `@AllowAnonymous()` for better-auth and use `DeviceAuthGuard`, which accepts only a device API key. Take the device from `@CurrentDevice()`, never from the request body.
+- The tracker sees `session: null` during a break and when its device wasn't picked.
+- `FocusSession.recordsOnAllDevices` is stored because an empty device list is ambiguous: deleting the only picked device must not make the others record.
+- The server trims every uploaded activity to the session, its own current time and the gaps between pauses. The tracker learns about a pause late, so this is mandatory.
+- The first stored part of a split activity keeps the client's `id`; that is how a resend is recognized.
+- The tracker drops a batch on 400, 404 and 409 and retries on 5xx. Don't answer a temporary problem with those three.
+
 ## Database
 
 - `DATABASE_PROVIDER` in `.env` picks `sqlite` or `postgresql`. Prisma doesn't accept `env()` in `datasource.provider`, so `prisma.config.ts` writes `prisma/schema/datasource.prisma` before every CLI command. That file is generated; never edit it.
 - Each provider has its own migration folder in `prisma/migrations`. To change the schema, load the `db-migration` skill.
 - better-auth owns the `user`, `session`, `account` and `verification` tables. The model named `Session` is the auth session; timer sessions are `FocusSession`.
 - Store epoch milliseconds as `BigInt`, because Prisma `Int` is 32-bit. `JSON.stringify` throws on `BigInt`, so convert to `Number` at the API boundary.
-- Avoid SQLite-specific SQL and raw queries that wouldn't run on Postgres or MySQL.
+- Avoid raw SQL that wouldn't run on both SQLite and Postgres.
 - Don't use Prisma `enum`; it maps to a different column type on each provider. Store a `String` and narrow it with the shared `z.enum`.
 - `createMany({ skipDuplicates: true })` doesn't work on SQLite. Query the existing ids and insert only the missing rows, in one transaction.
 - A user has at most one `running` or `paused` session. A portable schema can't express a partial unique index, and check-then-insert isn't safe under Postgres READ COMMITTED. So `FocusSession.activeUserId` holds the `userId` while the session is active and `null` once it ends, under a unique index. Clear it in the same update that ends the session, and turn a `P2002` on create into 409.

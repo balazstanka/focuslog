@@ -12,6 +12,7 @@ export async function setupOpenApi(app: INestApplication) {
     .setTitle("Focuslog API")
     .setVersion(`protocol ${PROTOCOL_VERSION}`)
     .addCookieAuth("better-auth.session_token")
+    .addBearerAuth({ type: "http", scheme: "bearer", description: "Device API key" })
     .build();
   const appDocument = cleanupOpenApiDoc(SwaggerModule.createDocument(app, config));
   const authDocument = await auth.api.generateOpenAPISchema();
