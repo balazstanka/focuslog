@@ -5,7 +5,8 @@ Pomodoro timer with desktop activity tracking. A pnpm monorepo:
 - `apps/web`: Next.js. Login, timer UI, statistics. Gets all data from the API.
 - `apps/api`: NestJS 11 (Express adapter, ESM) with better-auth and Prisma. Timer state, tracker connection, activity ingestion, database. Every route is under `/api`.
 - `apps/tracker`: desktop tracker. Records only while the server says the user's timer is running.
-- `packages/shared` (`@focuslog/shared`): all Zod schemas and their `z.infer` types. The single source of the protocol.
+- `apps/tracker-rust`: the same tracker as a native tray app, a prototype in Rust. It is a Cargo project, not a pnpm package.
+- `packages/shared` (`@focuslog/shared`): all Zod schemas and their `z.infer` types. The single source of the protocol. A change to the tracker schemas also needs `apps/tracker-rust/src/protocol.rs`.
 
 Next.js proxies `/api/*` to the API with rewrites, so the browser sees one origin and the better-auth session cookie needs no CORS setup.
 

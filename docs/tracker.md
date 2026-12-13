@@ -28,6 +28,15 @@ pnpm tracker -s 192.168.1.50 -k flog_...
 - After the first successful connection, the server and the key are saved in `~/.focuslog/config.json`, so `pnpm tracker` is enough later.
 - The saved key belongs to the saved server. With a different `-s`, the tracker asks for a key instead of sending the old one to another server.
 
+## Rust tracker (prototype)
+
+`apps/tracker-rust` has the same tracker as a native program, tested on Windows only. Build it with `cargo build --release` in that folder.
+
+- `focuslog-tracker` sits in the tray. On the first start it asks for the server and the key; later it starts hidden and connects by itself. Closing the window only hides it; **Quit** in the tray menu stops it.
+- `focuslog-tracker-cli` takes the options above.
+
+Both use the same files in `~/.focuslog`, so switching needs no new key. Don't run them together with the TypeScript tracker: with the same key both record, and the time is stored twice. The Rust tracker refuses to start twice, but it doesn't notice the other one.
+
 ## Communication
 
 The tracker always calls the server, so its computer needs no open port.

@@ -3,6 +3,7 @@
 .vscode
 docs
 apps/tracker
+apps/tracker-rust
 **/node_modules
 **/.next
 **/dist

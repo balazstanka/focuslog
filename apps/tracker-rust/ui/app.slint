@@ -1,0 +1,303 @@
+import { AboutSlint, Button, LineEdit, Palette } from "std-widgets.slint";
+
+export enum Indicator {
+    offline,
+    waiting,
+    recording,
+    paused,
+    problem,
+}
+
+export enum View {
+    connect,
+    status,
+    about,
+}
+
+component Hint inherits Text {
+    color: Palette.foreground.with-alpha(0.65);
+    wrap: word-wrap;
+}
+
+component ErrorText inherits Text {
+    color: Palette.color-scheme == ColorScheme.dark ? #ff9a9a : #b3261e;
+    wrap: word-wrap;
+}
+
+component ConnectView inherits VerticalLayout {
+    in property <string> error;
+    in property <bool> has-saved-key;
+    in-out property <string> server <=> server-input.text;
+    in-out property <string> key <=> key-input.text;
+    callback connect();
+
+    spacing: 8px;
+    alignment: start;
+
+    Text {
+        text: "Connect to your server";
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    Hint {
+        text: "Add this computer on the Devices page of the web app to get a key.";
+    }
+
+    Text {
+        text: "Server";
+    }
+
+    server-input := LineEdit {
+        placeholder-text: "focus.example.com or 192.168.1.50";
+        accepted => { root.connect(); }
+    }
+
+    Text {
+        text: "API key";
+    }
+
+    key-input := LineEdit {
+        input-type: password;
+        placeholder-text: root.has-saved-key ? "Leave empty to use the saved key" : "flog_...";
+        accepted => { root.connect(); }
+    }
+
+    if root.error != "": ErrorText {
+        text: root.error;
+    }
+
+    HorizontalLayout {
+        alignment: start;
+        padding-top: 4px;
+
+        Button {
+            text: "Connect";
+            primary: true;
+            clicked => { root.connect(); }
+        }
+    }
+}
+
+component StatusView inherits VerticalLayout {
+    in property <image> status-icon;
+    in property <string> headline;
+    in property <string> detail;
+    in property <string> server;
+    in property <string> problem;
+    in property <int> unsent-count;
+    in property <bool> is-stopping;
+    callback disconnect();
+
+    spacing: 12px;
+    alignment: start;
+
+    HorizontalLayout {
+        spacing: 12px;
+
+        VerticalLayout {
+            alignment: start;
+
+            Image {
+                source: root.status-icon;
+                width: 32px;
+                height: 32px;
+            }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 2px;
+
+            Text {
+                text: root.headline;
+                font-size: 18px;
+                font-weight: 600;
+            }
+
+            Hint {
+                text: root.detail;
+            }
+        }
+    }
+
+    Rectangle {
+        height: 1px;
+        background: Palette.border;
+    }
+
+    Text {
+        text: "Server: " + root.server;
+        overflow: elide;
+    }
+
+    Text {
+        text: "Segments waiting to be sent: " + root.unsent-count;
+    }
+
+    if root.problem != "": ErrorText {
+        text: root.problem;
+    }
+
+    HorizontalLayout {
+        alignment: start;
+
+        Button {
+            text: "Disconnect";
+            enabled: !root.is-stopping;
+            clicked => { root.disconnect(); }
+        }
+    }
+}
+
+component AboutView inherits VerticalLayout {
+    in property <string> version;
+
+    spacing: 12px;
+    alignment: start;
+
+    Text {
+        text: "Focuslog tracker " + root.version;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    Hint {
+        text: "Records the active app and window title while your work block is running, and sends them only to your own server.";
+    }
+
+    AboutSlint {
+        height: 120px;
+    }
+}
+
+export component MainWindow inherits Window {
+    in property <image> status-icon;
+    in property <string> version;
+    in property <string> headline;
+    in property <string> detail;
+    in property <string> server;
+    in property <string> problem;
+    in property <int> unsent-count;
+    in property <bool> is-stopping;
+    in property <bool> has-saved-key;
+    in property <string> connect-error;
+    in-out property <string> server-input;
+    in-out property <string> key-input;
+    in property <View> main-view: View.connect;
+    in-out property <bool> is-about-open;
+    property <View> view: root.is-about-open ? View.about : root.main-view;
+
+    callback connect();
+    callback disconnect();
+    callback tracker-finished(error: string);
+
+    title: "Focuslog";
+    icon: root.status-icon;
+    width: 380px;
+    height: 400px;
+    background: Palette.background;
+
+    VerticalLayout {
+        padding: 20px;
+        spacing: 12px;
+
+        VerticalLayout {
+            vertical-stretch: 1;
+
+            if root.view == View.connect: ConnectView {
+                error: root.connect-error;
+                has-saved-key: root.has-saved-key;
+                server <=> root.server-input;
+                key <=> root.key-input;
+                connect => { root.connect(); }
+            }
+
+            if root.view == View.status: StatusView {
+                status-icon: root.status-icon;
+                headline: root.headline;
+                detail: root.detail;
+                server: root.server;
+                problem: root.problem;
+                unsent-count: root.unsent-count;
+                is-stopping: root.is-stopping;
+                disconnect => { root.disconnect(); }
+            }
+
+            if root.view == View.about: AboutView {
+                version: root.version;
+            }
+        }
+
+        HorizontalLayout {
+            alignment: end;
+
+            Button {
+                text: root.is-about-open ? "Back" : "About";
+                clicked => { root.is-about-open = !root.is-about-open; }
+            }
+        }
+    }
+}
+
+export component TrayIcon inherits SystemTrayIcon {
+    in property <image> status-icon;
+    in property <string> headline;
+
+    callback open();
+    callback quit();
+
+    icon: root.status-icon;
+    title: "Focuslog";
+    tooltip: "Focuslog: " + root.headline;
+
+    clicked => { root.open(); }
+
+    Menu {
+        MenuItem {
+            title: root.headline;
+            enabled: false;
+        }
+
+        MenuSeparator { }
+
+        MenuItem {
+            title: "Open";
+            activated => { root.open(); }
+        }
+
+        MenuItem {
+            title: "Quit";
+            activated => { root.quit(); }
+        }
+    }
+}
+
+export component NoticeWindow inherits Window {
+    in property <string> message;
+    callback acknowledge();
+
+    title: "Focuslog";
+    width: 340px;
+    background: Palette.background;
+
+    VerticalLayout {
+        padding: 20px;
+        spacing: 16px;
+
+        Text {
+            text: root.message;
+            wrap: word-wrap;
+        }
+
+        HorizontalLayout {
+            alignment: end;
+
+            Button {
+                text: "OK";
+                primary: true;
+                clicked => { root.acknowledge(); }
+            }
+        }
+    }
+}
