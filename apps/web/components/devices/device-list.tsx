@@ -28,29 +28,37 @@ export function DeviceList() {
     );
   }
   return (
-    <ul className="flex flex-col divide-y divide-border">
-      {devices.data.devices.map((device) => (
-        <DeviceRow key={device.id} device={device} />
-      ))}
-    </ul>
+    <div className="flex flex-col gap-2">
+      <p className="text-sm text-muted-foreground">
+        {describeTrackerCount(devices.data.devices.length)}
+      </p>
+      <ol className="flex flex-col divide-y divide-border">
+        {devices.data.devices.map((device, index) => (
+          <DeviceRow key={device.id} device={device} position={index + 1} />
+        ))}
+      </ol>
+    </div>
   );
 }
 
-function DeviceRow({ device }: { device: Device }) {
+function DeviceRow({ device, position }: { device: Device; position: number }) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 py-3">
-      <div className="min-w-0">
-        <p className="font-medium break-words">{device.name}</p>
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <span
-            className={
-              device.isOnline
-                ? "size-2 rounded-full bg-primary"
-                : "size-2 rounded-full border border-muted-foreground"
-            }
-          />
-          {describeDevice(device)}
-        </p>
+      <div className="flex min-w-0 gap-3">
+        <span className="text-muted-foreground tabular-nums">{position}.</span>
+        <div className="min-w-0">
+          <p className="font-medium break-words">{device.name}</p>
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <span
+              className={
+                device.isOnline
+                  ? "size-2 rounded-full bg-primary"
+                  : "size-2 rounded-full border border-muted-foreground"
+              }
+            />
+            {describeDevice(device)}
+          </p>
+        </div>
       </div>
       <div className="flex gap-2">
         <RenameDeviceDialog device={device} />
@@ -58,6 +66,10 @@ function DeviceRow({ device }: { device: Device }) {
       </div>
     </li>
   );
+}
+
+function describeTrackerCount(count: number) {
+  return count === 1 ? "1 tracker" : `${count} trackers`;
 }
 
 function describeDevice(device: Device) {
