@@ -18,6 +18,14 @@
 - `main.ts` uses `bodyParser: false` because better-auth has to read the raw body. `AuthModule` re-adds the JSON parser for every other route.
 - Before using a better-auth plugin, check its API in the installed version.
 - Mark public routes with `@AllowAnonymous()` and optional ones with `@OptionalAuth()`. Scope every query by `session.user.id`.
+- Mark admin routes with `@Roles(["admin"])`.
+
+## Roles
+
+- `src/auth/access-control.ts` grants admins less than the plugin's default. Don't add `impersonate`, `set-password`, `set-email` or `update`: each would let an admin sign in as another user and see their activity.
+- At least one admin must remain: admins can't change their own role, the plugin refuses banning or removing yourself, and the last admin can't delete their account while other users exist.
+- The registration check runs in the `user.create.before` database hook, so it covers every way of signing up.
+- A ban removes the web sessions, but device keys aren't sessions, so `DeviceAuthGuard` checks it separately.
 
 ## Timer
 

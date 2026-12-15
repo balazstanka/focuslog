@@ -45,7 +45,9 @@ There is no test runner yet.
 - The server owns timer state. The web app and the tracker both read it from there.
 - A session can run without a tracker; it then has no activity.
 - Prisma on SQLite or Postgres, chosen by `DATABASE_PROVIDER` in `apps/api/.env`. Each provider has its own migrations. Avoid solutions specific to one database.
-- Every API route requires a web session unless marked `@AllowAnonymous()`. Authorization for now is ownership only: services scope queries by the session's user. Roles and permissions come later.
+- Every API route requires a web session unless marked `@AllowAnonymous()`. Services scope queries by the session's user.
+- Every user is a `user` or an `admin` of the whole instance, through better-auth's admin plugin. Admins manage users and open or close registration; they never see other users' activity.
+- The first registered user becomes the admin. Registration is always open while there are no users.
 - The API documents itself with OpenAPI, generated from the shared Zod schemas. Use the Swagger UI instead of Postman or Bruno.
 - Timestamps are UTC epoch milliseconds.
 

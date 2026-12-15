@@ -29,7 +29,7 @@ pnpm dev:api
 pnpm dev:web
 ```
 
-Run the last two in separate terminals, then open http://localhost:3000 and register.
+Run the last two in separate terminals, then open http://localhost:3000 and register. The first registered user becomes the admin, so on a public server register right after the deploy. Admins manage the users and can close registration on the **Admin** page.
 
 ## Connecting the tracker
 

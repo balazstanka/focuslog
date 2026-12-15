@@ -22,9 +22,13 @@ const NAV_ITEMS = [
   { href: "/settings", label: "Settings" },
 ];
 
+const ADMIN_NAV_ITEMS = [...NAV_ITEMS, { href: "/admin", label: "Admin" }];
+
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
+  const { data: session } = authClient.useSession();
+  const navItems = session?.user.role === "admin" ? ADMIN_NAV_ITEMS : NAV_ITEMS;
 
   async function logOut() {
     await authClient.signOut();
@@ -40,7 +44,7 @@ export function Navbar() {
             <Link href="/dashboard">FocusLog</Link>
           </span>
           <ul className="items-center gap-6 hidden md:flex">
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
@@ -67,7 +71,7 @@ export function Navbar() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
-              {NAV_ITEMS.map((item) => (
+              {navItems.map((item) => (
                 <DropdownMenuItem key={item.href} asChild>
                   <Link
                     href={item.href}

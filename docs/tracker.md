@@ -45,6 +45,7 @@ Segments wait in `~/.focuslog/pending-<deviceId>.json` until the server takes th
 | ----------------------------------- | ------------------------------------------------------------ |
 | No key given or saved               | Says where to create one and exits                           |
 | Wrong key, or the device is deleted | Prints `Authentication failed` and exits, also while running |
+| The account is banned               | Prints `This account is banned` and exits                    |
 | Different protocol version          | Asks for an update and exits                                 |
 | The address is not Focuslog         | Says so and exits; later in a run it retries                 |
 | Server unreachable                  | Prints the address and the reason, retries every 10 seconds  |

@@ -1,5 +1,6 @@
 import {
   createParamDecorator,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
   type CanActivate,
@@ -27,12 +28,15 @@ export class DeviceAuthGuard implements CanActivate {
     }
     const device = await this.prisma.device.findUnique({
       where: { keyHash: hashDeviceKey(apiKey) },
-      select: { id: true, userId: true },
+      select: { id: true, userId: true, user: { select: { banned: true } } },
     });
     if (!device) {
       throw new UnauthorizedException("Invalid API key");
     }
-    request.device = device;
+    if (device.user.banned) {
+      throw new ForbiddenException("This account is banned");
+    }
+    request.device = { id: device.id, userId: device.userId };
     return true;
   }
 }
