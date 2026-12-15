@@ -6,6 +6,7 @@ import { auth } from "./auth/auth";
 import { DevicesModule } from "./devices/devices.module";
 import { HealthModule } from "./health/health.module";
 import { PrismaModule } from "./prisma/prisma.module";
+import { RegistrationModule } from "./registration/registration.module";
 import { UsersModule } from "./users/users.module";
 import { SessionsModule } from "./sessions/sessions.module";
 import { TrackerModule } from "./tracker/tracker.module";
@@ -18,6 +19,7 @@ const JSON_BODY_LIMIT = "4mb";
     PrismaModule,
     AuthModule.forRoot({ auth, bodyParser: { json: { limit: JSON_BODY_LIMIT } } }),
     HealthModule,
+    RegistrationModule,
     UsersModule,
     SessionsModule,
     DevicesModule,

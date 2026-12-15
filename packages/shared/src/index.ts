@@ -17,6 +17,51 @@ export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 
 export type CurrentUser = z.infer<typeof CurrentUserSchema>;
 
+export const UserRoleSchema = z.enum(["user", "admin"]);
+
+export const AuthSessionSchema = z.object({
+  user: z.object({
+    id: z.string(),
+    name: z.string(),
+    email: z.string(),
+    role: UserRoleSchema,
+  }),
+});
+
+export const SetUserRoleRequestSchema = z.object({
+  userId: z.string().min(1),
+  role: UserRoleSchema,
+});
+
+export const ManagedUserSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  email: z.string(),
+  role: UserRoleSchema,
+  banned: z.boolean(),
+});
+
+export const ManagedUserListSchema = z.object({
+  users: z.array(ManagedUserSchema),
+  total: z.number().int().nonnegative(),
+});
+
+export const RegistrationSchema = z.object({
+  isOpen: z.boolean(),
+});
+
+export type UserRole = z.infer<typeof UserRoleSchema>;
+
+export type AuthSession = z.infer<typeof AuthSessionSchema>;
+
+export type SetUserRoleRequest = z.infer<typeof SetUserRoleRequestSchema>;
+
+export type ManagedUser = z.infer<typeof ManagedUserSchema>;
+
+export type ManagedUserList = z.infer<typeof ManagedUserListSchema>;
+
+export type Registration = z.infer<typeof RegistrationSchema>;
+
 const EpochMsSchema = z.number().int().positive();
 
 const MIN_SESSION_DURATION_MS = 60_000;

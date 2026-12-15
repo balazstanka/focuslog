@@ -1,12 +1,9 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { AuthSessionSchema } from "@focuslog/shared";
 import { env } from "./env";
 
-type Session = {
-  user: { name: string; email: string };
-};
-
-export async function getSession(): Promise<Session | null> {
+export async function getSession() {
   const cookieStore = await cookies();
   const response = await fetch(`${env.API_URL}/api/auth/get-session`, {
     headers: { cookie: cookieStore.toString() },
@@ -17,7 +14,7 @@ export async function getSession(): Promise<Session | null> {
     return null;
   }
 
-  return response.json();
+  return AuthSessionSchema.nullable().parse(await response.json());
 }
 
 export async function getCurrentUser() {
@@ -27,4 +24,13 @@ export async function getCurrentUser() {
   }
 
   return session.user;
+}
+
+export async function getCurrentAdmin() {
+  const user = await getCurrentUser();
+  if (user.role !== "admin") {
+    redirect("/dashboard");
+  }
+
+  return user;
 }
