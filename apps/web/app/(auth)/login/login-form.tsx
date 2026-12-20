@@ -43,8 +43,8 @@ export function LoginForm() {
         >
           Sign up
         </Link>
-        <GithubButton />
       </p>
+      <GithubButton />
     </form>
   );
 }

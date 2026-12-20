@@ -10,7 +10,10 @@ export async function prepareNewUser() {
     return { data: { role: ADMIN_ROLE } };
   }
   if (!(await isRegistrationOpen(prisma))) {
-    throw new APIError("FORBIDDEN", { message: "Registration is closed" });
+    throw new APIError("FORBIDDEN", {
+      code: "registration_closed",
+      message: "Registration is closed",
+    });
   }
 }
 
