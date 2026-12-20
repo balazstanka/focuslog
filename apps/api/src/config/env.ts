@@ -12,3 +12,5 @@ const EnvSchema = DatabaseEnvSchema.extend({
 });
 
 export const env = EnvSchema.parse(process.env);
+
+export const isGithubLoginEnabled = Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET);

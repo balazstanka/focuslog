@@ -222,6 +222,10 @@ export const ActivityBatchResponseSchema = z.object({
   stored: z.number().int().nonnegative(),
 });
 
+export const AuthProvidersSchema = z.object({
+  github: z.boolean(),
+});
+
 export type TrackerSession = z.infer<typeof TrackerSessionSchema>;
 
 export type HandshakeRequest = z.infer<typeof HandshakeRequestSchema>;
@@ -235,3 +239,5 @@ export type Activity = z.infer<typeof ActivitySchema>;
 export type ActivityBatch = z.infer<typeof ActivityBatchSchema>;
 
 export type ActivityBatchResponse = z.infer<typeof ActivityBatchResponseSchema>;
+
+export type AuthProviders = z.infer<typeof AuthProvidersSchema>;
