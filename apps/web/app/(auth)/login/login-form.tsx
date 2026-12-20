@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { GithubButton } from "@/components/github-button";
 
 export function LoginForm() {
   const router = useRouter();
@@ -42,6 +43,7 @@ export function LoginForm() {
         >
           Sign up
         </Link>
+        <GithubButton />
       </p>
     </form>
   );
