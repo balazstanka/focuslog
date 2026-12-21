@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { fetchIsRegistrationOpen } from "@/lib/registration";
 import { RegisterForm } from "./register-form";
+import { GithubLogin } from "@/components/github-login";
 
 export default function RegisterPage() {
   return (
@@ -13,7 +14,15 @@ export default function RegisterPage() {
 
 async function RegistrationGate() {
   if (await fetchIsRegistrationOpen()) {
-    return <RegisterForm />;
+    return (
+      <RegisterForm
+        githubLogin={
+          <Suspense fallback={null}>
+            <GithubLogin />
+          </Suspense>
+        }
+      />
+    );
   }
 
   return (

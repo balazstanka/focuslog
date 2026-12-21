@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { LoginForm } from "./login-form";
+import { GithubLogin } from "@/components/github-login";
 
 const DEFAULT_ERROR = "Could not log in with GitHub. Please try again.";
 
@@ -21,7 +22,13 @@ export default function LoginPage({ searchParams }: { searchParams: SearchParams
       <Suspense>
         <LoginError searchParams={searchParams} />
       </Suspense>
-      <LoginForm />
+      <LoginForm
+        githubLogin={
+          <Suspense fallback={null}>
+            <GithubLogin />
+          </Suspense>
+        }
+      />
     </div>
   );
 }

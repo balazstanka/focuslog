@@ -22,7 +22,7 @@ export function GithubButton() {
   return (
     <>
       <Button type="button" variant="outline" onClick={continueWithGithub} className="mt-3">
-       <GithubIcon />
+        <GithubIcon />
         Continue with GitHub
       </Button>
       {errorMessage && <p className="text-sm text-destructive">{errorMessage}</p>}
