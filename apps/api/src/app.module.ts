@@ -10,6 +10,7 @@ import { RegistrationModule } from "./registration/registration.module";
 import { UsersModule } from "./users/users.module";
 import { SessionsModule } from "./sessions/sessions.module";
 import { TrackerModule } from "./tracker/tracker.module";
+import { AuthProvidersModule } from "./auth-providers/auth-providers.module";
 
 // A full activity batch is larger than the parser's 100 kB default.
 const JSON_BODY_LIMIT = "4mb";
@@ -24,6 +25,7 @@ const JSON_BODY_LIMIT = "4mb";
     SessionsModule,
     DevicesModule,
     TrackerModule,
+    AuthProvidersModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },

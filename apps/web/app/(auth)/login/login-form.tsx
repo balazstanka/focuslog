@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState } from "react";
+import { ReactNode, useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
-export function LoginForm() {
+export function LoginForm({ githubLogin }: { githubLogin: ReactNode }) {
   const router = useRouter();
   const [errorMessage, submitLogin, isPending] = useActionState(logIn, null);
 
@@ -43,6 +43,7 @@ export function LoginForm() {
           Sign up
         </Link>
       </p>
+      {githubLogin}
     </form>
   );
 }

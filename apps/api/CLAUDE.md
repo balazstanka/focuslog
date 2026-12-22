@@ -17,6 +17,7 @@
 - Describe each response with `@ZodResponse({ type: XDto })`; the global serializer then strips fields the schema doesn't list. Give each controller `@ApiTags(...)`, and `@ApiCookieAuth()` when it needs a web session.
 - `main.ts` uses `bodyParser: false` because better-auth has to read the raw body. `AuthModule` re-adds the JSON parser for every other route.
 - Before using a better-auth plugin, check its API in the installed version.
+- When a service calls `auth.api.*`, turn a better-auth `APIError` into an `HttpException` (see `UsersService.setPassword`). Nest answers any other error with 500 and hides its message.
 - Mark public routes with `@AllowAnonymous()` and optional ones with `@OptionalAuth()`. Scope every query by `session.user.id`.
 - Mark admin routes with `@Roles(["admin"])`.
 

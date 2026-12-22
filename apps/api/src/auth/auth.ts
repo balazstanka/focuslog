@@ -15,4 +15,11 @@ export const auth = betterAuth({
   databaseHooks: { user: { create: { before: prepareNewUser } } },
   trustedOrigins: [env.WEB_ORIGIN],
   user: { deleteUser: { enabled: true, beforeDelete: assertNotLastAdmin } },
+  socialProviders: {
+    github: {
+      enabled: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET),
+      clientId: env.GITHUB_CLIENT_ID,
+      clientSecret: env.GITHUB_CLIENT_SECRET,
+    },
+  },
 });

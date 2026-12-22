@@ -13,9 +13,21 @@ export const CurrentUserSchema = z.object({
   email: z.email(),
 });
 
+export const SetPasswordRequestSchema = z.object({
+  newPassword: z.string().min(8).max(128),
+});
+
+export const PasswordStatusSchema = z.object({
+  hasPassword: z.boolean(),
+});
+
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 
 export type CurrentUser = z.infer<typeof CurrentUserSchema>;
+
+export type SetPasswordRequest = z.infer<typeof SetPasswordRequestSchema>;
+
+export type PasswordStatus = z.infer<typeof PasswordStatusSchema>;
 
 export const UserRoleSchema = z.enum(["user", "admin"]);
 
@@ -222,6 +234,10 @@ export const ActivityBatchResponseSchema = z.object({
   stored: z.number().int().nonnegative(),
 });
 
+export const AuthProvidersSchema = z.object({
+  github: z.boolean(),
+});
+
 export type TrackerSession = z.infer<typeof TrackerSessionSchema>;
 
 export type HandshakeRequest = z.infer<typeof HandshakeRequestSchema>;
@@ -235,3 +251,5 @@ export type Activity = z.infer<typeof ActivitySchema>;
 export type ActivityBatch = z.infer<typeof ActivityBatchSchema>;
 
 export type ActivityBatchResponse = z.infer<typeof ActivityBatchResponseSchema>;
+
+export type AuthProviders = z.infer<typeof AuthProvidersSchema>;
