@@ -13,9 +13,21 @@ export const CurrentUserSchema = z.object({
   email: z.email(),
 });
 
+export const SetPasswordRequestSchema = z.object({
+  newPassword: z.string().min(8).max(128),
+});
+
+export const PasswordStatusSchema = z.object({
+  hasPassword: z.boolean(),
+});
+
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 
 export type CurrentUser = z.infer<typeof CurrentUserSchema>;
+
+export type SetPasswordRequest = z.infer<typeof SetPasswordRequestSchema>;
+
+export type PasswordStatus = z.infer<typeof PasswordStatusSchema>;
 
 export const UserRoleSchema = z.enum(["user", "admin"]);
 
