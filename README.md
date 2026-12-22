@@ -45,6 +45,8 @@ The tracker sends the titles of your windows to your server, without filtering t
 
 Copy `.env.example` to `.env`, fill it in, and run `docker compose up -d --build`. It starts Postgres, the API and the web app. The tracker runs on your own computer.
 
+To let people log in with GitHub, create a GitHub OAuth app and set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `.env`; the comments in `.env.example` show the URLs to enter.
+
 ## Future plans
 
 - Statistics about the recorded activity
