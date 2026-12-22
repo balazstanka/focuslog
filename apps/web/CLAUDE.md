@@ -7,7 +7,8 @@
 - Get all data from the API through the `/api/*` rewrite with same-origin paths, so the session cookie works without CORS. The web app never touches the database.
 - Validate every API response with its shared schema. Browser code uses `fetchFromApi` from `lib/api.ts`.
 - Client components use TanStack Query. Keep a feature's queries, mutations and query keys in one `lib/<feature>-api.ts`; components never call `useQuery` with an inline key.
-- Account changes (name, password, deleting the account) and user management (`authClient.admin`) call better-auth through `authClient`; the API has no routes of its own for them.
+- Account changes (name, password, deleting the account) and user management (`authClient.admin`) call better-auth through `authClient`; the API has no routes of its own for them. The exception is setting a first password for a user who signed up with GitHub: better-auth allows that only on the server, so it goes through `POST /api/users/me/password`.
+- Whether the user has a password comes from `hasPassword` in `lib/accounts-api.ts`. Users who signed up with GitHub have none, so the settings must not ask them for one.
 - Hiding admin UI from other users is only convenience; the API enforces the role.
 - A server fetch at request time awaits `connection()` outside any `try`, so a `catch` can't swallow the Cache Components prerender abort.
 
