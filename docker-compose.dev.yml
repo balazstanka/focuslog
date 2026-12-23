@@ -1,0 +1,81 @@
+name: focuslog-dev
+
+x-workspace: &workspace
+  build:
+    context: .
+    target: workspace
+  image: focuslog-dev-workspace
+  init: true
+  user: "1000:1000"
+  volumes:
+    - ./:/repo
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: focuslog
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d focuslog"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  deps:
+    <<: *workspace
+    environment:
+      # pnpm asks before recreating node_modules and fails without a TTY.
+      CI: "true"
+    command: pnpm install --frozen-lockfile --filter "@focuslog/api..." --filter "@focuslog/web..."
+
+  api:
+    <<: *workspace
+    working_dir: /repo/apps/api
+    command: sh -c "pnpm db:deploy && pnpm dev"
+    environment:
+      DATABASE_PROVIDER: postgresql
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/focuslog
+      PORT: 3001
+    ports:
+      - "3001:3001"
+    depends_on:
+      deps:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 60s
+
+  web:
+    <<: *workspace
+    working_dir: /repo/apps/web
+    command: node_modules/.bin/next dev -H 0.0.0.0
+    environment:
+      API_URL: http://api:3001
+      NEXT_TELEMETRY_DISABLED: 1
+    ports:
+      - "3000:3000"
+    depends_on:
+      deps:
+        condition: service_completed_successfully
+      api:
+        condition: service_healthy
+
+volumes:
+  db-data:
