@@ -24,6 +24,7 @@ Node 26 is required (`.nvmrc`).
 - `pnpm -F @focuslog/api db:migrate`: create and apply a migration, then regenerate the client
 - `pnpm -F @focuslog/api db:generate`: regenerate the Prisma client, for example after changing `DATABASE_PROVIDER`
 - `pnpm -F @focuslog/api db:deploy`: apply existing migrations to a new database
+- `docker compose -f docker-compose.dev.yml up --build`: run Postgres, the API and the web app in containers in watch mode, with the repo mounted. To use a Postgres you already run, add a gitignored `-f docker-compose.dev.local.yml` that disables `db` and sets the API's `DATABASE_URL`.
 - `docker compose up -d --build`: production deploy of Postgres, the API and the web app, configured by the root `.env` (see `.env.example`). The API container applies the migrations on start. The tracker is not part of it.
 - Swagger UI: `http://localhost:3001/api/docs` (or `:3000/api/docs` through the proxy); JSON at `/api/docs/json`
 
