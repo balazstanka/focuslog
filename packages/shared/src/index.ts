@@ -116,6 +116,10 @@ export const SessionRangeQuerySchema = z
     path: ["to"],
   });
 
+export const ActivityLimitQuerySchema = z.object({
+  limit: z.coerce.number().int().positive().max(500).default(100),
+});
+
 export const SessionIdParamsSchema = z.object({
   id: z.string().min(1),
 });
@@ -238,6 +242,10 @@ export const AuthProvidersSchema = z.object({
   github: z.boolean(),
 });
 
+export const SessionWithActivitiesSchema = FocusSessionSchema.extend({
+  activities: z.array(ActivitySchema),
+});
+
 export type TrackerSession = z.infer<typeof TrackerSessionSchema>;
 
 export type HandshakeRequest = z.infer<typeof HandshakeRequestSchema>;
@@ -253,3 +261,5 @@ export type ActivityBatch = z.infer<typeof ActivityBatchSchema>;
 export type ActivityBatchResponse = z.infer<typeof ActivityBatchResponseSchema>;
 
 export type AuthProviders = z.infer<typeof AuthProvidersSchema>;
+
+export type SessionWithActivites = z.infer<typeof SessionWithActivitiesSchema>;

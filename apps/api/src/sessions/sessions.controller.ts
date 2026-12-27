@@ -3,11 +3,13 @@ import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
 import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import { createZodDto, ZodResponse } from "nestjs-zod";
 import {
+  ActivityLimitQuerySchema,
   CurrentSessionResponseSchema,
   FocusSessionSchema,
   SessionIdParamsSchema,
   SessionListResponseSchema,
   SessionRangeQuerySchema,
+  SessionWithActivitiesSchema,
   StartSessionRequestSchema,
 } from "@focuslog/shared";
 import { SessionsService } from "./sessions.service";
@@ -18,6 +20,8 @@ class SessionIdParamsDto extends createZodDto(SessionIdParamsSchema) {}
 class SessionRangeQueryDto extends createZodDto(SessionRangeQuerySchema) {}
 class CurrentSessionResponseDto extends createZodDto(CurrentSessionResponseSchema) {}
 class SessionListResponseDto extends createZodDto(SessionListResponseSchema) {}
+class ActivityLimitQueryDto extends createZodDto(ActivityLimitQuerySchema) {}
+class SessionWithActivitiesDto extends createZodDto(SessionWithActivitiesSchema) {}
 
 @ApiTags("sessions")
 @ApiCookieAuth()
@@ -59,5 +63,21 @@ export class SessionsController {
   @ZodResponse({ status: 200, type: FocusSessionDto })
   stopSession(@Session() userSession: UserSession, @Param() params: SessionIdParamsDto) {
     return this.sessionsService.stop(userSession.user.id, params.id);
+  }
+
+  @Get(":id/activities")
+  @ZodResponse({ status: 200, type: SessionWithActivitiesDto })
+  listActivitesBySessionId(
+    @Session() userSession: UserSession,
+    @Param() params: SessionIdParamsDto,
+    @Query() query: ActivityLimitQueryDto,
+  ) {
+    const activities = this.sessionsService.findWithActivities(
+      params.id,
+      userSession.user.id,
+      query.limit,
+    );
+
+    return activities;
   }
 }
