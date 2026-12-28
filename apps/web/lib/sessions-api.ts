@@ -5,6 +5,7 @@ import {
   CurrentSessionResponseSchema,
   FocusSessionSchema,
   SessionListResponseSchema,
+  SessionWithActivitiesSchema,
   type CurrentSessionResponse,
   type FocusSession,
   type StartSessionRequest,
@@ -21,6 +22,7 @@ export const sessionKeys = {
   current: ["sessions", "current"] as const,
   ranges: ["sessions", "range"] as const,
   range: (range: TimeRange) => ["sessions", "range", range.from, range.to] as const,
+  activities: (sessionId: string) => ["sessions", "activities", sessionId] as const,
 };
 
 export type SessionAction =
@@ -58,6 +60,10 @@ function currentSessionPollMs(response: CurrentSessionResponse | undefined) {
     return EXPIRED_SESSION_POLL_MS;
   }
   return CURRENT_SESSION_POLL_MS;
+}
+
+function fetchSessionActivities(sessionId: string) {
+  return fetchFromApi(`/sessions/${sessionId}/activities?limit=500`, SessionWithActivitiesSchema);
 }
 
 export function useCurrentSession() {
@@ -99,5 +105,12 @@ export function useSessionAction() {
         return queryClient.invalidateQueries({ queryKey: sessionKeys.all });
       }
     },
+  });
+}
+
+export function useSessionActivities(sessionId: string) {
+  return useQuery({
+    queryKey: sessionKeys.activities(sessionId),
+    queryFn: () => fetchSessionActivities(sessionId),
   });
 }
