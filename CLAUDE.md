@@ -19,6 +19,7 @@ Node 26 is required (`.nvmrc`).
 - `pnpm typecheck`: typecheck the packages that have a `typecheck` script (`apps/web` has none)
 - `pnpm -F @focuslog/web exec tsc --noEmit`: typecheck the web app
 - `pnpm -F @focuslog/web lint`: lint the web app
+- `pnpm -F @focuslog/web test`: run the web app's unit tests (Vitest)
 - `pnpm -F @focuslog/web build`: production build; it also catches Cache Components prerender errors
 - `pnpm format`, `pnpm format:check`: Prettier
 - `pnpm -F @focuslog/api db:migrate`: create and apply a migration, then regenerate the client
@@ -26,8 +27,6 @@ Node 26 is required (`.nvmrc`).
 - `pnpm -F @focuslog/api db:deploy`: apply existing migrations to a new database
 - `docker compose up -d --build`: production deploy of Postgres, the API and the web app, configured by the root `.env` (see `.env.example`). The API container applies the migrations on start. The tracker is not part of it.
 - Swagger UI: `http://localhost:3001/api/docs` (or `:3000/api/docs` through the proxy); JSON at `/api/docs/json`
-
-There is no test runner yet.
 
 ## Key decisions
 
