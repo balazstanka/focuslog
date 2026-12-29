@@ -13,8 +13,10 @@ import {
   type SessionRangeQuery,
   type SessionStatus,
   type StartSessionRequest,
+  type Activity,
+  type SessionWithActivities,
 } from "@focuslog/shared";
-import { Prisma, PrismaClient } from "../generated/prisma/client";
+import { Prisma, PrismaClient, type Activity as ActivityRow } from "../generated/prisma/client";
 import { isUniqueViolation } from "../prisma/prisma-errors";
 import { findActiveSession, finishIfExpired, withPauses, type SessionRow } from "./session-store";
 
@@ -125,6 +127,24 @@ export class SessionsService {
       return toFocusSession(await loadSession(tx, sessionId));
     });
   }
+
+  async findWithActivities(
+    sessionId: string,
+    userId: string,
+    limit: number,
+  ): Promise<SessionWithActivities> {
+    return this.prisma.$transaction(async (tx) => {
+      const session = await findOwnedSession(tx, userId, sessionId, BigInt(Date.now()));
+
+      const activities = await tx.activity.findMany({
+        where: { sessionId: session.id },
+        orderBy: { startedAt: "asc" },
+        take: limit,
+      });
+
+      return { ...toFocusSession(session), activities: activities.map(toActivity) };
+    });
+  }
 }
 
 async function assertOwnedDevices(
@@ -201,4 +221,14 @@ function toNullableNumber(value: bigint | null) {
 
 function activeSessionConflict() {
   return new ConflictException("Another session is already running or paused");
+}
+
+function toActivity(activity: ActivityRow): Activity {
+  return {
+    id: activity.id,
+    startedAt: Number(activity.startedAt),
+    endedAt: Number(activity.endedAt),
+    appName: activity.appName,
+    title: activity.title,
+  };
 }

@@ -14,7 +14,9 @@
     "dev:tracker": "pnpm -F @focuslog/tracker dev",
     "tracker": "pnpm -F @focuslog/tracker start",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test": "pnpm -r test",
+    "test:web": "pnpm -F @focuslog/web test"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

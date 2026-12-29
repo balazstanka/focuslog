@@ -23,6 +23,7 @@ import { SummaryGrid } from "./summary-grid";
 import { useSessionsInRange } from "@/lib/sessions-api";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
+import { SessionActivities } from "./session-activities";
 
 const TICK_MS = 10_000;
 
@@ -102,6 +103,7 @@ export function DayDetails({
 function SessionRow({ session, day, now }: { session: FocusSession; day: TimeRange; now: number }) {
   const pausedMs = totalPauseMs(session.pauses, now);
   const end = session.endedAt === null ? "now" : formatClockTime(session.endedAt);
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
@@ -122,6 +124,21 @@ function SessionRow({ session, day, now }: { session: FocusSession; day: TimeRan
           <span className="text-muted-foreground"> · paused {formatDuration(pausedMs)}</span>
         )}
       </span>
+      {session.kind === "work" && (
+        <Button
+          variant="outline"
+          size="sm"
+          aria-expanded={isOpen}
+          onClick={() => setIsOpen((open) => !open)}
+        >
+          {isOpen ? "Hide" : "Details"}
+        </Button>
+      )}
+      {isOpen && (
+        <div className="w-full mt-2">
+          <SessionActivities sessionId={session.id} />
+        </div>
+      )}
     </li>
   );
 }
