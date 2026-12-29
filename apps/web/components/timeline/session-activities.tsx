@@ -28,9 +28,10 @@ export function SessionActivities({ sessionId }: { sessionId: string }) {
             <span className="tabular-nums">{formatDuration(group.totalMs)}</span>
           </div>
           <ul className="text-muted-foreground px-3">
-            {group.titles.map((title) => (
-              <li key={title} className="truncate">
-                {title}
+            {group.titles.map((item) => (
+              <li key={item.title} className="flex justify-between gap-4">
+                <span className="truncate">{item.title}</span>
+                <span className="tabular-nums">{formatDuration(item.totalMs)}</span>
               </li>
             ))}
           </ul>
