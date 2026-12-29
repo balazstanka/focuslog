@@ -14,7 +14,7 @@ import {
   type SessionStatus,
   type StartSessionRequest,
   type Activity,
-  type SessionWithActivites,
+  type SessionWithActivities,
 } from "@focuslog/shared";
 import { Prisma, PrismaClient, type Activity as ActivityRow } from "../generated/prisma/client";
 import { isUniqueViolation } from "../prisma/prisma-errors";
@@ -132,7 +132,7 @@ export class SessionsService {
     sessionId: string,
     userId: string,
     limit: number,
-  ): Promise<SessionWithActivites> {
+  ): Promise<SessionWithActivities> {
     return this.prisma.$transaction(async (tx) => {
       const session = await findOwnedSession(tx, userId, sessionId, BigInt(Date.now()));
 

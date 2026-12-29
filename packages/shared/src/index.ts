@@ -262,4 +262,4 @@ export type ActivityBatchResponse = z.infer<typeof ActivityBatchResponseSchema>;
 
 export type AuthProviders = z.infer<typeof AuthProvidersSchema>;
 
-export type SessionWithActivites = z.infer<typeof SessionWithActivitiesSchema>;
+export type SessionWithActivities = z.infer<typeof SessionWithActivitiesSchema>;

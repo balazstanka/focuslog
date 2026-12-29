@@ -67,7 +67,7 @@ export class SessionsController {
 
   @Get(":id/activities")
   @ZodResponse({ status: 200, type: SessionWithActivitiesDto })
-  listActivitesBySessionId(
+  listActivitiesBySessionId(
     @Session() userSession: UserSession,
     @Param() params: SessionIdParamsDto,
     @Query() query: ActivityLimitQueryDto,
