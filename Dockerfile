@@ -30,7 +30,7 @@ COPY --from=api-build --chown=node:node /repo /repo
 WORKDIR /repo/apps/api
 USER node
 EXPOSE 3001
-CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && exec node --import ./scripts/register-swc.ts src/main.ts"]
+CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && exec node --enable-source-maps --import ./scripts/register-swc.ts --import ./src/instrument.ts src/main.ts"]
 
 FROM workspace AS web-build
 RUN pnpm install --frozen-lockfile --filter "@focuslog/web..."
