@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
-import { APP_INTERCEPTOR, APP_PIPE } from "@nestjs/core";
+import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from "@nestjs/core";
+import { SentryGlobalFilter, SentryModule } from "@sentry/nestjs/setup";
 import { AuthModule } from "@thallesp/nestjs-better-auth";
 import { ZodSerializerInterceptor, ZodValidationPipe } from "nestjs-zod";
 import { auth } from "./auth/auth";
@@ -17,6 +18,7 @@ const JSON_BODY_LIMIT = "4mb";
 
 @Module({
   imports: [
+    SentryModule.forRoot(),
     PrismaModule,
     AuthModule.forRoot({ auth, bodyParser: { json: { limit: JSON_BODY_LIMIT } } }),
     HealthModule,
@@ -28,6 +30,7 @@ const JSON_BODY_LIMIT = "4mb";
     AuthProvidersModule,
   ],
   providers: [
+    { provide: APP_FILTER, useClass: SentryGlobalFilter },
     { provide: APP_PIPE, useClass: ZodValidationPipe },
     { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },
   ],

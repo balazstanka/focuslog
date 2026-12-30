@@ -11,6 +11,8 @@
 
 `pnpm dev:api` runs `src/main.ts` through `scripts/register-swc.ts`, a Node module hook that compiles with SWC. Don't switch to `tsx`, the Nest CLI or `@swc-node/register`: esbuild doesn't emit decorator metadata, and TypeScript 7 has no JS compiler API.
 
+`src/instrument.ts` starts Sentry when `SENTRY_DSN` is set. It is loaded with `--import`, after `register-swc.ts`, because an import in `main.ts` runs too late to instrument ES modules. Keep request bodies, headers and query data out of `dataCollection`: they hold window titles, passwords and device keys.
+
 ## Rules
 
 - Make a DTO with `class XDto extends createZodDto(XSchema) {}` from a `@focuslog/shared` schema. Never hand-write the schema in the API.
