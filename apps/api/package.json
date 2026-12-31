@@ -20,10 +20,10 @@
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "^7.10.1",
     "@sentry/nestjs": "^11.29.0",
-    "@thallesp/nestjs-better-auth": "2.8.0",
-    "better-auth": "^1.7.15",
+    "@thallesp/nestjs-better-auth": "2.8.1",
+    "better-auth": "^1.7.32",
     "better-sqlite3": "^13.0.3",
-    "dotenv": "^18.0.9",
+    "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "nestjs-zod": "5.6.0",
     "pg": "8.23.1",
@@ -32,7 +32,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@swc/core": "1.16.22",
+    "@swc/core": "1.16.32",
     "@types/better-sqlite3": "^9.6.0",
     "@types/express": "^5.0.6",
     "@types/pg": "^8.23.1",
