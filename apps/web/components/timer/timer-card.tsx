@@ -1,13 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Device, FocusSession, SessionKind } from "@focuslog/shared";
+import type { FocusSession, SessionKind } from "@focuslog/shared";
 import { DevicePicker } from "@/components/timer/device-picker";
+import { RecordingStatus } from "@/components/timer/recording-status";
 import { TimerControls } from "@/components/timer/timer-controls";
 import { TimerSettingsForm } from "@/components/timer/timer-settings-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useDevices } from "@/lib/devices-api";
 import { notifyBlockEnded, requestNotificationPermission } from "@/lib/notify";
+import {
+  resolveRecordingDevice,
+  saveLastDeviceId,
+  useLastDeviceId,
+  type RecordingChoice,
+} from "@/lib/recording-device";
 import {
   formatCountdown,
   KIND_LABELS,
@@ -31,8 +38,14 @@ export function TimerCard() {
   const settings = useTimerSettings();
   const currentSession = useCurrentSession();
   const sessionAction = useSessionAction();
-  const devices = useDevices().data?.devices ?? [];
-  const [deselectedDeviceIds, setDeselectedDeviceIds] = useState<string[]>([]);
+  const deviceList = useDevices();
+  const devices = deviceList.data?.devices ?? [];
+  const lastDeviceId = useLastDeviceId();
+  const [pickedDeviceId, setPickedDeviceId] = useState<RecordingChoice>();
+  const recordingDeviceId = resolveRecordingDevice(devices, pickedDeviceId, lastDeviceId);
+  // Without data, every poll resets the query to pending; isFetched stays true after the first try.
+  const canStartWork = deviceList.isFetched && recordingDeviceId !== undefined;
+  const hasNoDeviceList = deviceList.isFetched && deviceList.data === undefined;
   const today = now === null ? null : localDayRange(new Date(now));
   const todaySessions = useSessionsInRange(today, true);
 
@@ -44,13 +57,23 @@ export function TimerCard() {
   useBlockEndNotification(session, remaining);
   useCountdownTitle(session, remaining);
 
+  function pickDevice(deviceId: string | null) {
+    setPickedDeviceId(deviceId);
+    if (deviceId !== null) {
+      saveLastDeviceId(deviceId);
+    }
+  }
+
   function startBlock(kind: SessionKind) {
+    const deviceId = kind === "work" ? recordingDeviceId : null;
+    if (deviceId === undefined) {
+      return;
+    }
     void requestNotificationPermission();
     const minutes = kind === "work" ? settings.workMinutes : settings.breakMinutes;
-    const deviceIds = kind === "work" ? narrowedDeviceIds(devices, deselectedDeviceIds) : undefined;
     sessionAction.mutate({
       type: "start",
-      request: { kind, durationMs: minutes * 60_000, deviceIds },
+      request: { kind, durationMs: minutes * 60_000, deviceId },
     });
   }
 
@@ -84,15 +107,18 @@ export function TimerCard() {
               breakIsNext={breakIsNext}
               settings={settings}
               isBusy={sessionAction.isPending}
+              canStartWork={canStartWork}
               onStart={startBlock}
               onChange={changeSession}
             />
+            {session && <RecordingStatus session={session} devices={devices} />}
             {!session && devices.length > 1 && (
-              <DevicePicker
-                devices={devices}
-                deselectedIds={deselectedDeviceIds}
-                onChange={setDeselectedDeviceIds}
-              />
+              <DevicePicker devices={devices} value={recordingDeviceId} onChange={pickDevice} />
+            )}
+            {!session && hasNoDeviceList && (
+              <p className="text-sm text-destructive">
+                Could not load your devices. A work block started now won&apos;t be recorded.
+              </p>
             )}
             {sessionAction.isError && (
               <p className="text-sm text-destructive">{sessionAction.error.message}</p>
@@ -150,14 +176,6 @@ function useCountdownTitle(session: FocusSession | null, remaining: number | nul
       document.title = previousTitle;
     };
   }, [session, remaining]);
-}
-
-function narrowedDeviceIds(devices: Device[], deselectedIds: string[]) {
-  const selectedIds = devices
-    .map((device) => device.id)
-    .filter((deviceId) => !deselectedIds.includes(deviceId));
-  const isNarrowed = selectedIds.length > 0 && selectedIds.length < devices.length;
-  return isNarrowed ? selectedIds : undefined;
 }
 
 function describeTitle(session: FocusSession | null, breakIsNext: boolean) {

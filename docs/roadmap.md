@@ -15,7 +15,3 @@ When a step is done, mark it done and delete its spec below. From then on the co
 How the tracker connects is described in [tracker.md](tracker.md).
 
 Later: a simpler and faster tracker (possibly rewritten in Rust), pairing by code (device flow), WebSocket push, statistics page (it builds on the date-range query from step 4).
-
-## Statistics (later)
-
-`Activity` rows are raw per device and can overlap between devices. Statistics must merge overlapping intervals, so two devices don't count twice.

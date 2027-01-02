@@ -1,43 +1,59 @@
 "use client";
 
 import type { Device } from "@focuslog/shared";
-import { Checkbox } from "@/components/ui/checkbox";
+import { OnlineDot } from "@/components/devices/online-dot";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import type { RecordingChoice } from "@/lib/recording-device";
+
+const NO_RECORDING = "none";
 
 type DevicePickerProps = {
   devices: Device[];
-  deselectedIds: string[];
-  onChange: (deselectedIds: string[]) => void;
+  value: RecordingChoice;
+  onChange: (deviceId: string | null) => void;
 };
 
-export function DevicePicker({ devices, deselectedIds, onChange }: DevicePickerProps) {
-  const isNoneSelected = devices.every((device) => deselectedIds.includes(device.id));
-
-  function toggleDevice(deviceId: string, isSelected: boolean) {
-    const others = deselectedIds.filter((id) => id !== deviceId);
-    onChange(isSelected ? others : [...others, deviceId]);
-  }
-
+export function DevicePicker({ devices, value, onChange }: DevicePickerProps) {
   return (
-    <fieldset className="flex flex-col items-center gap-3">
-      <legend className="mb-3 w-full text-center text-sm text-muted-foreground">
+    <div className="flex flex-col items-center gap-3">
+      <Label htmlFor="recording-device" className="font-normal text-muted-foreground">
         Record the next work block on
-      </legend>
-      <div className="flex flex-wrap justify-center gap-x-6 gap-y-3">
-        {devices.map((device) => (
-          <div key={device.id} className="flex items-center gap-2">
-            <Checkbox
-              id={`record-${device.id}`}
-              checked={!deselectedIds.includes(device.id)}
-              onCheckedChange={(checked) => toggleDevice(device.id, checked === true)}
-            />
-            <Label htmlFor={`record-${device.id}`}>{device.name}</Label>
-          </div>
-        ))}
-      </div>
-      {isNoneSelected && (
-        <p className="text-sm text-muted-foreground">With none selected, all devices record.</p>
-      )}
-    </fieldset>
+      </Label>
+      <Select
+        value={toSelectValue(value)}
+        onValueChange={(selected) => onChange(selected === NO_RECORDING ? null : selected)}
+      >
+        <SelectTrigger id="recording-device" className="w-64 max-w-full">
+          <SelectValue placeholder="Choose a device" />
+        </SelectTrigger>
+        <SelectContent position="popper">
+          {devices.map((device) => (
+            <SelectItem key={device.id} value={device.id}>
+              <OnlineDot isOnline={device.isOnline} />
+              <span className="truncate">{device.name}</span>
+              <span className="text-muted-foreground">
+                {device.isOnline ? "Online" : "Offline"}
+              </span>
+            </SelectItem>
+          ))}
+          <SelectItem value={NO_RECORDING}>No recording</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
   );
+}
+
+// Radix reserves the empty string for "nothing selected", which shows the placeholder.
+function toSelectValue(value: RecordingChoice) {
+  if (value === undefined) {
+    return "";
+  }
+  return value ?? NO_RECORDING;
 }

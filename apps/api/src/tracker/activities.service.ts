@@ -66,7 +66,7 @@ async function findRecordedSession(
   if (!session) {
     throw new NotFoundException("Session not found");
   }
-  if (!(await isRecordedOnDevice(tx, session, device.id))) {
+  if (!isRecordedOnDevice(session, device.id)) {
     throw new ConflictException("This device doesn't record this session");
   }
   return finishIfExpired(tx, session, BigInt(now));

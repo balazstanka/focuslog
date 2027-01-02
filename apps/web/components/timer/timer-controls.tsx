@@ -7,6 +7,7 @@ type TimerControlsProps = {
   breakIsNext: boolean;
   settings: TimerSettings;
   isBusy: boolean;
+  canStartWork: boolean;
   onStart: (kind: SessionKind) => void;
   onChange: (type: "pause" | "resume" | "stop") => void;
 };
@@ -16,6 +17,7 @@ export function TimerControls({
   breakIsNext,
   settings,
   isBusy,
+  canStartWork,
   onStart,
   onChange,
 }: TimerControlsProps) {
@@ -25,7 +27,7 @@ export function TimerControls({
         <Button
           size="lg"
           variant={breakIsNext ? "outline" : "default"}
-          disabled={isBusy}
+          disabled={isBusy || !canStartWork}
           onClick={() => onStart("work")}
         >
           Start work ({settings.workMinutes} min)

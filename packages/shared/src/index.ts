@@ -96,14 +96,20 @@ export const FocusSessionSchema = z.object({
   startedAt: EpochMsSchema,
   plannedEndAt: EpochMsSchema,
   endedAt: EpochMsSchema.nullable(),
+  recordingDeviceId: z.string().nullable(),
   pauses: z.array(SessionPauseSchema),
 });
 
-export const StartSessionRequestSchema = z.object({
-  kind: SessionKindSchema,
-  durationMs: z.number().int().min(MIN_SESSION_DURATION_MS).max(MAX_SESSION_DURATION_MS),
-  deviceIds: z.array(z.string().min(1)).min(1).max(100).optional(),
-});
+export const StartSessionRequestSchema = z
+  .object({
+    kind: SessionKindSchema,
+    durationMs: z.number().int().min(MIN_SESSION_DURATION_MS).max(MAX_SESSION_DURATION_MS),
+    deviceId: z.string().min(1).nullable(),
+  })
+  .refine((request) => request.kind === "work" || request.deviceId === null, {
+    message: "A break can't be recorded",
+    path: ["deviceId"],
+  });
 
 export const SessionRangeQuerySchema = z
   .object({

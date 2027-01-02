@@ -31,7 +31,7 @@ Node 26 is required (`.nvmrc`).
 ## Key decisions
 
 - A user can have several devices, each with its own tracker and API key. Pairing adds a device.
-- When starting a timer, the user can pick which devices record. If they pick none, all their devices record.
+- At most one device records a work block. The user picks it when starting the block and can't change it while the block runs; after a wrong pick they stop the block and start a new one.
 - Device API keys are our own, not from a better-auth plugin: random, shown once, stored as a SHA-256 hash.
 - The tracker polls the server; the server never connects to it.
 - Window titles are not filtered or excluded yet.
