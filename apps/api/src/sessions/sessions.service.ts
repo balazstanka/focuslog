@@ -51,16 +51,17 @@ export class SessionsService {
 
   async start(
     userId: string,
-    { kind, durationMs, deviceIds }: StartSessionRequest,
+    { kind, durationMs, deviceId }: StartSessionRequest,
   ): Promise<FocusSession> {
-    const selectedDeviceIds = [...new Set(deviceIds)];
     try {
       return await this.prisma.$transaction(async (tx) => {
         const now = Date.now();
         if (await findActiveSession(tx, userId, now)) {
           throw activeSessionConflict();
         }
-        await assertOwnedDevices(tx, userId, selectedDeviceIds);
+        if (deviceId !== null) {
+          await assertOwnedDevice(tx, userId, deviceId);
+        }
         const session = await tx.focusSession.create({
           data: {
             userId,
@@ -69,8 +70,7 @@ export class SessionsService {
             status: "running" satisfies SessionStatus,
             startedAt: BigInt(now),
             plannedEndAt: BigInt(now + durationMs),
-            recordsOnAllDevices: selectedDeviceIds.length === 0,
-            devices: { create: selectedDeviceIds.map((deviceId) => ({ deviceId })) },
+            recordingDeviceId: deviceId,
           },
           include: withPauses,
         });
@@ -147,16 +147,9 @@ export class SessionsService {
   }
 }
 
-async function assertOwnedDevices(
-  tx: Prisma.TransactionClient,
-  userId: string,
-  deviceIds: string[],
-) {
-  if (deviceIds.length === 0) {
-    return;
-  }
-  const ownedCount = await tx.device.count({ where: { userId, id: { in: deviceIds } } });
-  if (ownedCount !== deviceIds.length) {
+async function assertOwnedDevice(tx: Prisma.TransactionClient, userId: string, deviceId: string) {
+  const ownedCount = await tx.device.count({ where: { id: deviceId, userId } });
+  if (ownedCount === 0) {
     throw new BadRequestException("Unknown device");
   }
 }
@@ -208,6 +201,7 @@ function toFocusSession(session: SessionRow): FocusSession {
     startedAt: Number(session.startedAt),
     plannedEndAt: Number(session.plannedEndAt),
     endedAt: toNullableNumber(session.endedAt),
+    recordingDeviceId: session.recordingDeviceId,
     pauses: session.pauses.map((pause) => ({
       startedAt: Number(pause.startedAt),
       endedAt: toNullableNumber(pause.endedAt),

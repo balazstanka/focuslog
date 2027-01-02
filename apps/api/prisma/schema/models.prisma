@@ -83,22 +83,23 @@ model InstanceSettings {
 }
 
 model FocusSession {
-  id                  String               @id @default(uuid())
-  userId              String
-  user                User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
-  activeUserId        String?              @unique
-  kind                String               @default("work")
-  startedAt           BigInt
-  plannedEndAt        BigInt
-  endedAt             BigInt?
-  status              String
-  createdAt           DateTime             @default(now())
-  recordsOnAllDevices Boolean              @default(true)
-  pauses              SessionPause[]
-  devices             FocusSessionDevice[]
-  activities          Activity[]
+  id                String         @id @default(uuid())
+  userId            String
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeUserId      String?        @unique
+  kind              String         @default("work")
+  startedAt         BigInt
+  plannedEndAt      BigInt
+  endedAt           BigInt?
+  status            String
+  createdAt         DateTime       @default(now())
+  recordingDeviceId String?
+  recordingDevice   Device?        @relation(fields: [recordingDeviceId], references: [id], onDelete: SetNull)
+  pauses            SessionPause[]
+  activities        Activity[]
 
   @@index([userId, startedAt])
+  @@index([recordingDeviceId])
   @@map("focus_session")
 }
 
@@ -114,30 +115,19 @@ model SessionPause {
 }
 
 model Device {
-  id            String               @id @default(uuid())
+  id            String         @id @default(uuid())
   userId        String
-  user          User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   name          String
   platform      String?
-  keyHash       String               @unique
+  keyHash       String         @unique
   lastSeenAt    BigInt?
-  createdAt     DateTime             @default(now())
-  focusSessions FocusSessionDevice[]
+  createdAt     DateTime       @default(now())
+  focusSessions FocusSession[]
   activities    Activity[]
 
   @@index([userId])
   @@map("device")
-}
-
-model FocusSessionDevice {
-  sessionId String
-  session   FocusSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  deviceId  String
-  device    Device       @relation(fields: [deviceId], references: [id], onDelete: Cascade)
-
-  @@id([sessionId, deviceId])
-  @@index([deviceId])
-  @@map("focus_session_device")
 }
 
 model Activity {

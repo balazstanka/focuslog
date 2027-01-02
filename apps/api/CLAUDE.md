@@ -40,7 +40,8 @@
 
 - Tracker routes are `@AllowAnonymous()` for better-auth and use `DeviceAuthGuard`, which accepts only a device API key. Take the device from `@CurrentDevice()`, never from the request body.
 - The tracker sees `session: null` during a break and when its device wasn't picked.
-- `FocusSession.recordsOnAllDevices` is stored because an empty device list is ambiguous: deleting the only picked device must not make the others record.
+- `FocusSession.recordingDeviceId` is the only device whose activity a session accepts; `null` means nobody records. Deleting that device sets it to `null`, so no other device takes over.
+- Check the device against the session named in the upload, not the active one: a tracker may send the end of an earlier block while the next one runs.
 - The server trims every uploaded activity to the session, its own current time and the gaps between pauses. The tracker learns about a pause late, so this is mandatory.
 - The first stored part of a split activity keeps the client's `id`; that is how a resend is recognized.
 - The tracker drops a batch on 400, 404 and 409 and retries on 5xx. Don't answer a temporary problem with those three.

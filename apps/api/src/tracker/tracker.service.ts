@@ -47,7 +47,7 @@ export class TrackerService {
         data: { ...data, lastSeenAt: BigInt(now) },
       });
       const session = await findActiveSession(tx, device.userId, now);
-      const isRecorded = session !== null && (await isRecordedOnDevice(tx, session, device.id));
+      const isRecorded = session !== null && isRecordedOnDevice(session, device.id);
       return { serverTime: now, session: isRecorded ? toTrackerSession(session) : null };
     });
   }

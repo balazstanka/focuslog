@@ -8,7 +8,7 @@ Focuslog is a self-hostable focus timer that also tracks how you spend your time
 - **Pomodoro timer**: work blocks and breaks with your own durations, pause and resume
 - **Activity tracking**: records the active app and window, only while a work block is running
 - **Paused means paused**: nothing from a pause or a break is stored
-- **Several devices**: each computer has its own key, and you pick which ones record
+- **Several devices**: each computer has its own key, and you pick which one records a work block
 - **Works through outages**: the tracker keeps recording and sends the rest when the server is back
 - **Timeline**: your work blocks and breaks by day, week and month
 

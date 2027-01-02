@@ -2,6 +2,7 @@
 
 import type { Device } from "@focuslog/shared";
 import { DeleteDeviceDialog } from "@/components/devices/delete-device-dialog";
+import { OnlineDot } from "@/components/devices/online-dot";
 import { RenameDeviceDialog } from "@/components/devices/rename-device-dialog";
 import { useDevices } from "@/lib/devices-api";
 
@@ -49,13 +50,7 @@ function DeviceRow({ device, position }: { device: Device; position: number }) {
         <div className="min-w-0">
           <p className="font-medium break-words">{device.name}</p>
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span
-              className={
-                device.isOnline
-                  ? "size-2 rounded-full bg-primary"
-                  : "size-2 rounded-full border border-muted-foreground"
-              }
-            />
+            <OnlineDot isOnline={device.isOnline} />
             {describeDevice(device)}
           </p>
         </div>
